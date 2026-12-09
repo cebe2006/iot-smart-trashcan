@@ -1,55 +1,55 @@
-const mqtt = require('mqtt');
-const crypto = require('crypto'); // Modul bawaan Node.js untuk hashing
+﻿const mqtt = require("mqtt");
+const crypto = require("crypto");
 
-const client = mqtt.connect('mqtt://broker.hivemq.com');
-const TOPIC_TRASHCAN = 'smarttrashcan/data';
-const MAX_HEIGHT_CM = 100;
+const client = mqtt.connect("mqtt://broker.hivemq.com");
+const TOPIC_TRASHCAN = "smarttrashcan/data";
 
-// Fungsi untuk membuat Hash SHA-256 dari string data
-function generateHash(dataString) {
-    return crypto.createHash('sha256').update(dataString).digest('hex');
-}
+const bins = [
+  { id: "TrashCan-01", jarak: 72 },
+  { id: "TrashCan-02", jarak: 35 },
+  { id: "TrashCan-03", jarak: 14 },
+  { id: "TrashCan-04", jarak: 85 },
+  { id: "TrashCan-05", jarak: 48 },
+];
 
-client.on('connect', () => {
-    console.log('Sensor Smart Trash Can terhubung ke MQTT Broker.');
+client.on("connect", () => {
+  console.log("Simulasi 5 Smart Trash Can terhubung ke MQTT Broker...");
 
-    setInterval(() => {
-        const distanceCm = Math.floor(Math.random() * (MAX_HEIGHT_CM - 5)) + 5;
-        let fillPercentage = Math.round(((MAX_HEIGHT_CM - distanceCm) / MAX_HEIGHT_CM) * 100);
-        if (fillPercentage < 0) fillPercentage = 0;
-        if (fillPercentage > 100) fillPercentage = 100;
+  setInterval(() => {
+    bins.forEach((bin, idx) => {
+      // Simulasi sampah bertambah bertahap; jika sudah penuh (<12 cm), di-reset seolah sudah diangkat petugas
+      bin.jarak -= Math.floor(Math.random() * 6) + 2;
+      if (bin.jarak < 10) {
+        bin.jarak = 85 - idx * 5;
+      }
 
-        let status = 'Aman';
-        if (fillPercentage >= 80) status = 'Hampir Penuh';
-        if (fillPercentage >= 95) status = 'Penuh';
+      const kapasitas = Math.min(100, Math.max(0, Math.round(((100 - bin.jarak) / 90) * 100)));
+      const status = kapasitas >= 80 ? "Penuh" : kapasitas >= 60 ? "Hampir Penuh" : "Aman";
 
-        // 1. Buat payload data utama
-        const rawData = {
-            trashcanId: 'TrashCan-01',
-            distanceCm: distanceCm,
-            fillPercentage: fillPercentage,
-            status: status,
-            timestamp: new Date().toISOString()
-        };
+      const rawData = {
+        trashCanId: bin.id,
+        jarak: bin.jarak,
+        kapasitas: kapasitas,
+        status: status,
+        waktu: new Date().toISOString(),
+      };
 
-        // 2. Generate Hash SHA-256 dari isi data
-        const dataString = JSON.stringify(rawData);
-        const hash = generateHash(dataString);
+      const dataString = JSON.stringify(rawData);
+      const hash = crypto.createHash("sha256").update(dataString).digest("hex");
 
-        // 3. Gabungkan data asli dan hash ke dalam paket pengiriman
-        const payload = JSON.stringify({
-            data: rawData,
-            hash: hash
-        });
+      const payload = JSON.stringify({
+        data: rawData,
+        hash: hash,
+      });
 
-        client.publish(TOPIC_TRASHCAN, payload, () => {
-            console.log(`[SENSOR DATA SENT]:`);
-            console.log(`Data: ${dataString}`);
-            console.log(`Hash: ${hash}\n`);
-        });
-    }, 5000);
+      client.publish(TOPIC_TRASHCAN, payload, () => {
+        console.log(`[${bin.id}] Kapasitas: ${kapasitas}% | Jarak: ${bin.jarak} cm | Status: ${status}`);
+      });
+    });
+    console.log("--------------------------------------------------");
+  }, 6000);
 });
 
-client.on('error', (err) => {
-    console.error('Koneksi sensor error:', err);
+client.on("error", (err) => {
+  console.error("Koneksi sensor error:", err);
 });
