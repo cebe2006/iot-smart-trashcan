@@ -1,511 +1,853 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Take n Clean - Smart TrashCan Blockchain Monitor</title>
+  <title>Take n Clean - Smart TrashCan IoT & Blockchain Dashboard</title>
   <style>
-    :root {
-      --bg-top: #f6fbf3;
-      --bg-mid: #e8f5e0;
-      --bg-bot: #dcf0d0;
-      --glass-bg: rgba(255, 255, 255, 0.64);
-      --glass-bg-hover: rgba(255, 255, 255, 0.82);
-      --glass-border: rgba(255, 255, 255, 0.9);
-      --text-main: #142b17;
-      --text-muted: #4b634e;
-      --leaf-green: #53a632;
-      --forest-green: #27742d;
-      --olive-green: #4e7322;
-      --lime-bright: #7ac943;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
     body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: linear-gradient(135deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
-      color: var(--text-main);
+      margin: 0;
+      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 50%, #e0f2fe 100%);
+      color: #0f172a;
       min-height: 100vh;
-      padding: 32px 20px;
-      position: relative;
-      overflow-x: hidden;
     }
 
-    .orb {
-      position: fixed;
-      border-radius: 50%;
-      filter: blur(75px);
-      z-index: 0;
-      pointer-events: none;
-    }
-    .orb-1 { width: 360px; height: 360px; background: rgba(122, 201, 67, 0.38); top: -90px; left: -70px; }
-    .orb-2 { width: 420px; height: 420px; background: rgba(83, 166, 50, 0.28); bottom: -110px; right: -80px; }
-    .orb-3 { width: 260px; height: 260px; background: rgba(163, 230, 53, 0.32); top: 42%; left: 52%; }
-
-    .container {
-      max-width: 1040px;
-      margin: 0 auto;
-      position: relative;
-      z-index: 1;
-    }
-
-    .topbar {
+    /* Layout dengan Sidebar */
+    .app-shell {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 14px;
-      margin-bottom: 24px;
+      min-height: 100vh;
     }
 
-    h1 {
-      font-size: 25px;
-      font-weight: 800;
-      letter-spacing: -0.3px;
-      background: linear-gradient(90deg, var(--forest-green), var(--leaf-green));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .subtitle {
-      color: var(--text-muted);
-      font-size: 13.5px;
-      font-weight: 500;
-      margin-top: 4px;
-    }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      padding: 9px 18px;
-      border-radius: 999px;
-      background: var(--olive-green);
-      border: 1px solid rgba(255, 255, 255, 0.45);
-      color: #ffffff;
-      font-size: 12.5px;
-      font-weight: 600;
-      box-shadow: 0 6px 18px rgba(78, 115, 34, 0.24);
-    }
-
-    .pulse-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #a3e635;
-      box-shadow: 0 0 10px #bef264;
-      animation: pulse 1.8s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.4); opacity: 0.55; }
-    }
-
-    .glass {
-      background: var(--glass-bg);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--glass-border);
-      border-radius: 18px;
-      box-shadow: 0 8px 32px rgba(39, 116, 45, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-      margin-bottom: 22px;
-    }
-
-    @media (max-width: 820px) {
-      .grid { grid-template-columns: repeat(2, 1fr); }
-    }
-
-    .card {
-      padding: 18px;
-      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
-    }
-
-    .card:hover {
-      transform: translateY(-2px);
-      background: var(--glass-bg-hover);
-      border-color: rgba(83, 166, 50, 0.45);
-    }
-
-    .card-label {
-      font-size: 11.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.7px;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-    }
-
-    .card-value {
-      font-size: 23px;
-      font-weight: 800;
-      color: var(--forest-green);
-    }
-
-    .card-value.addr {
-      font-family: Consolas, monospace;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--olive-green);
-      word-break: break-all;
-      line-height: 1.45;
-    }
-
-    .section {
-      padding: 22px;
-      margin-bottom: 22px;
-    }
-
-    .section-header {
+    /* Sidebar Glassmorphism */
+    .sidebar {
+      width: 265px;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(16px);
+      border-right: 1px solid rgba(22, 163, 74, 0.2);
+      padding: 22px 16px;
       display: flex;
+      flex-direction: column;
       justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-      gap: 12px;
-    }
-
-    h2 {
-      font-size: 16.5px;
-      font-weight: 700;
-      color: var(--forest-green);
-    }
-
-    button {
-      background: linear-gradient(135deg, var(--lime-bright), var(--leaf-green));
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.4);
-      padding: 9px 16px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-size: 13px;
-      font-weight: 600;
-      transition: all 0.2s ease;
-      box-shadow: 0 4px 14px rgba(83, 166, 50, 0.25);
-    }
-
-    button:hover {
-      transform: translateY(-1px);
-      filter: brightness(1.04);
-    }
-
-    button.secondary {
-      background: rgba(255, 255, 255, 0.75);
-      color: var(--forest-green);
-      border: 1px solid rgba(83, 166, 50, 0.35);
-      box-shadow: none;
-    }
-
-    button.secondary:hover {
-      background: rgba(255, 255, 255, 0.95);
-    }
-
-    button.danger {
-      background: linear-gradient(135deg, #ef4444, #dc2626);
-      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.22);
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-      max-height: 360px;
-      overflow-y: auto;
-      border-radius: 12px;
-      border: 1px solid rgba(83, 166, 50, 0.2);
-      background: rgba(255, 255, 255, 0.45);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-
-    th, td {
-      text-align: left;
-      padding: 12px 14px;
-      border-bottom: 1px solid rgba(83, 166, 50, 0.14);
-    }
-
-    th {
-      background: rgba(231, 244, 223, 0.92);
-      color: var(--forest-green);
-      font-weight: 700;
       position: sticky;
       top: 0;
-      backdrop-filter: blur(8px);
+      height: 100vh;
+      box-shadow: 4px 0 24px rgba(20, 83, 45, 0.05);
     }
-
-    tbody tr {
-      transition: background 0.15s ease;
+    .brand-box {
+      padding: 6px 10px 18px;
+      border-bottom: 1px solid #dcfce7;
+      margin-bottom: 16px;
     }
-
-    tbody tr:hover {
-      background: rgba(122, 201, 67, 0.1);
-    }
-
-    tbody tr.selected-row {
-      background: rgba(83, 166, 50, 0.16);
-    }
-
-    .badge-id {
+    .brand-tag {
       display: inline-block;
-      padding: 4px 10px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #15803d;
+      background: #dcfce7;
+      padding: 3px 9px;
       border-radius: 999px;
-      background: rgba(83, 166, 50, 0.16);
-      border: 1px solid rgba(83, 166, 50, 0.3);
-      color: var(--forest-green);
-      font-weight: 700;
-      font-size: 12px;
-    }
-
-    .mono {
-      font-family: Consolas, monospace;
-      font-size: 12px;
-      color: #1f3b22;
-    }
-
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-muted);
       margin-bottom: 6px;
     }
-
-    textarea, input {
-      width: 100%;
-      padding: 12px 14px;
-      background: rgba(255, 255, 255, 0.72);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(83, 166, 50, 0.3);
-      border-radius: 10px;
-      color: var(--text-main);
-      font-family: Consolas, monospace;
-      font-size: 13px;
-      margin-bottom: 14px;
-      outline: none;
-      transition: border-color 0.2s ease, background 0.2s ease;
+    .brand-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #14532d;
+    }
+    .brand-sub {
+      margin: 3px 0 0;
+      font-size: 0.76rem;
+      color: #64748b;
     }
 
-    textarea:focus, input:focus {
-      border-color: var(--leaf-green);
-      background: rgba(255, 255, 255, 0.92);
+    .nav-label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 0 10px;
+      margin-bottom: 8px;
     }
-
-    .btn-row {
+    .nav-list {
       display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
+      flex-direction: column;
+      gap: 6px;
     }
-
-    .result-box {
-      padding: 14px 16px;
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
       border-radius: 12px;
-      font-size: 13px;
-      line-height: 1.6;
-      display: none;
-      backdrop-filter: blur(12px);
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      color: #334155;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+    .nav-btn:hover {
+      background: rgba(220, 252, 231, 0.65);
+      color: #14532d;
+    }
+    .nav-btn.active {
+      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.25);
+    }
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nav-pill {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+    .nav-btn.active .nav-pill {
+      background: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
     }
 
-    .valid {
-      background: rgba(220, 252, 231, 0.85);
-      border: 1px solid #4ade80;
+    .sidebar-footer {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.76rem;
       color: #14532d;
     }
 
-    .invalid {
-      background: rgba(254, 226, 226, 0.88);
-      border: 1px solid #f87171;
-      color: #7f1d1d;
+    /* Main Content Area */
+    .main-area {
+      flex: 1;
+      padding: 22px 26px;
+      overflow-x: hidden;
+    }
+    .topbar {
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(22, 163, 74, 0.2);
+      border-radius: 16px;
+      padding: 14px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .topbar h1 { margin: 0; font-size: 1.25rem; color: #14532d; }
+    .topbar p { margin: 2px 0 0; font-size: 0.82rem; color: #475569; }
+    .pill-live {
+      background: #15803d; color: #fff; padding: 6px 14px;
+      border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+    }
+
+    .view-section { display: block; }
+    .view-section.hidden { display: none; }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(22, 163, 74, 0.2);
+      border-radius: 18px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 28px rgba(20, 83, 45, 0.06);
+    }
+    .section-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
+    .section-top h2 { margin: 0; font-size: 1.08rem; color: #14532d; }
+
+    /* Smart Route Banner */
+    .route-banner {
+      background: linear-gradient(90deg, #eff6ff 0%, #f0fdf4 100%);
+      border: 1px solid #93c5fd;
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .route-steps { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.84rem; font-weight: 700; color: #1e3a8a; }
+    .route-chip {
+      background: #ffffff; border: 1px solid #bfdbfe; padding: 4px 10px;
+      border-radius: 999px; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .route-num {
+      background: #2563eb; color: #fff; width: 18px; height: 18px; border-radius: 50%;
+      font-size: 0.72rem; display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    /* Visual Map Floorplan */
+    .map-wrapper {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid #bbf7d0;
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .map-legend {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 10px; font-size: 0.8rem; color: #475569;
+    }
+    .legend-items { display: flex; gap: 14px; flex-wrap: wrap; }
+    .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
+    .floorplan-svg { width: 100%; height: auto; max-height: 340px; display: block; border-radius: 12px; }
+    .pulse-ring {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: radarPulse 1.6s infinite ease-out;
+    }
+    @keyframes radarPulse {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      100% { transform: scale(1.75); opacity: 0; }
+    }
+    .route-line {
+      stroke-dasharray: 8 6;
+      animation: dashMove 1.2s linear infinite;
+    }
+    @keyframes dashMove {
+      to { stroke-dashoffset: -28; }
+    }
+
+    /* Supervisor Cards */
+    .bin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(295px, 1fr)); gap: 16px; }
+    .bin-card {
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid #bbf7d0;
+      border-radius: 14px;
+      padding: 16px 18px;
+      transition: all 0.25s ease;
+    }
+    .bin-card.is-warning { border-color: #fcd34d; background: rgba(255, 251, 235, 0.96); }
+    .bin-card.is-full { border-color: #fca5a5; background: rgba(254, 242, 242, 0.96); }
+    .bin-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; gap: 8px; }
+    .bin-title-wrap { display: flex; align-items: center; gap: 10px; }
+    .bin-id { font-size: 1.12rem; font-weight: 800; color: #0f172a; }
+    .bin-loc { font-size: 0.8rem; color: #64748b; margin-top: 2px; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 0.73rem; font-weight: 700; white-space: nowrap; }
+    .badge-aman { background: #dcfce7; color: #15803d; }
+    .badge-warning { background: #fef3c7; color: #b45309; }
+    .badge-penuh { background: #fee2e2; color: #b91c1c; animation: blink 1.4s infinite; }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+    .fill-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+    .fill-pct { font-size: 1.55rem; font-weight: 800; }
+    .bar-bg { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 10px; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease, background 0.4s ease; }
+    .eta-pill {
+      background: #f1f5f9; color: #334155; font-size: 0.76rem; font-weight: 600;
+      padding: 5px 10px; border-radius: 8px; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .bin-footer { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: #64748b; gap: 8px; }
+
+    /* Vendor SLA Scorecard */
+    .sla-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 14px; }
+    .sla-box {
+      background: rgba(255, 255, 255, 0.92); border: 1px solid #bbf7d0;
+      border-radius: 14px; padding: 14px 16px;
+    }
+    .sla-title { font-size: 0.75rem; font-weight: 700; color: #475569; text-transform: uppercase; }
+    .sla-num { font-size: 1.45rem; font-weight: 800; color: #14532d; margin: 4px 0; }
+    .sla-sub { font-size: 0.76rem; color: #15803d; font-weight: 600; }
+    .sla-log-list { display: flex; flex-direction: column; gap: 8px; font-size: 0.8rem; }
+    .sla-log-item {
+      background: #f0fdf4; border: 1px solid #86efac; color: #14532d;
+      padding: 8px 12px; border-radius: 10px;
+    }
+
+    /* Chain Stats & Table */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .stat-box { background: rgba(255,255,255,0.88); border: 1px solid #dcfce7; border-radius: 14px; padding: 14px 18px; }
+    .stat-label { font-size: 0.75rem; font-weight: 700; color: #15803d; text-transform: uppercase; }
+    .stat-val { font-size: 1.35rem; font-weight: 800; color: #14532d; margin-top: 4px; word-break: break-all; }
+
+    .table-wrap { max-height: 270px; overflow-y: auto; border-radius: 12px; border: 1px solid #dcfce7; }
+    table { width: 100%; border-collapse: collapse; background: rgba(255,255,255,0.9); font-size: 0.85rem; }
+    th { background: #dcfce7; color: #14532d; text-align: left; padding: 10px 12px; position: sticky; top: 0; }
+    td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; }
+    .mono { font-family: Consolas, monospace; font-size: 0.8rem; color: #334155; }
+    button.action-btn {
+      cursor: pointer; border: none; border-radius: 8px; padding: 7px 13px;
+      font-weight: 700; font-size: 0.78rem; transition: 0.2s;
+    }
+    .btn-green { background: #16a34a; color: white; }
+    .btn-green:hover { background: #15803d; }
+    .btn-blue { background: #2563eb; color: white; }
+    .btn-blue:hover { background: #1d4ed8; }
+    .btn-outline { background: #f0fdf4; color: #15803d; border: 1px solid #86efac; }
+    .btn-red { background: #dc2626; color: white; }
+    .btn-red:hover { background: #b91c1c; }
+
+    textarea, input {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #cbd5e1;
+      font-family: Consolas, monospace; font-size: 0.84rem; margin: 6px 0 12px;
+    }
+    .verify-result { padding: 12px 16px; border-radius: 10px; font-size: 0.85rem; font-weight: 600; display: none; margin-top: 12px; }
+    .res-valid { background: #dcfce7; color: #14532d; border: 1px solid #86efac; }
+    .res-invalid { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+    @media (max-width: 860px) {
+      .app-shell { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: static; }
     }
   </style>
 </head>
 <body>
-  <div class="orb orb-1"></div>
-  <div class="orb orb-2"></div>
-  <div class="orb orb-3"></div>
-
-  <div class="container">
-    <div class="topbar">
+  <div class="app-shell">
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="sidebar">
       <div>
-        <h1>Take n Clean &bull; Smart TrashCan IoT</h1>
-        <div class="subtitle">Local Hardhat Ledger &amp; SHA-256 Data Integrity Monitor</div>
-      </div>
-      <div class="status-pill">
-        <span class="pulse-dot"></span>
-        Collaborative Computing &bull; Node Active
-      </div>
-    </div>
+        <div class="brand-box">
+          <span class="brand-tag">Smart City IoT</span>
+          <h2 class="brand-title">Take n Clean</h2>
+          <p class="brand-sub">Supervisor & Audit Console</p>
+        </div>
 
-    <div class="grid">
-      <div class="card glass">
-        <div class="card-label">Chain ID</div>
-        <div class="card-value" id="chainId">-</div>
-      </div>
-      <div class="card glass">
-        <div class="card-label">Latest Block</div>
-        <div class="card-value" id="blockNumber">0</div>
-      </div>
-      <div class="card glass">
-        <div class="card-label">Total Records</div>
-        <div class="card-value" id="totalCount">0</div>
-      </div>
-      <div class="card glass">
-        <div class="card-label">Smart Contract</div>
-        <div class="card-value addr" id="contractAddress">-</div>
-      </div>
-    </div>
+        <div class="nav-label">Menu Fitur Utama</div>
+        <div class="nav-list">
+          <button class="nav-btn active" data-tab="map" onclick="switchTab('map', this)">
+            <span class="nav-left">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>
+              Facility Map &amp; Route
+            </span>
+            <span id="navAlertBadge" class="nav-pill">0</span>
+          </button>
 
-    <div class="section glass">
-      <div class="section-header">
-        <h2>On-Chain Ledger Records (EnergyData.sol)</h2>
-        <button onclick="loadRecords()">Refresh Ledger</button>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Index</th>
-              <th>Device ID</th>
-              <th>Stored SHA-256 Hash</th>
-              <th>Block Timestamp</th>
-              <th>Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="recordsBody">
-            <tr><td colspan="5">Memuat data blockchain...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+          <button class="nav-btn" data-tab="bins" onclick="switchTab('bins', this)">
+            <span class="nav-left">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
+              Live Bin Monitoring
+            </span>
+            <span style="font-size:0.72rem; opacity:0.85;">5 Unit</span>
+          </button>
 
-    <div class="section glass">
-      <div class="section-header">
-        <h2>Verifikasi Integritas Hash &amp; Simulasi Tampering (Stage 5 &amp; 6)</h2>
+          <button class="nav-btn" data-tab="sla" onclick="switchTab('sla', this)">
+            <span class="nav-left">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+              Vendor SLA Audit
+            </span>
+          </button>
+
+          <button class="nav-btn" data-tab="blockchain" onclick="switchTab('blockchain', this)">
+            <span class="nav-left">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+              Blockchain &amp; Tampering
+            </span>
+          </button>
+
+          <button class="nav-btn" data-tab="all" onclick="switchTab('all', this)">
+            <span class="nav-left">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+              Tampilkan Semua
+            </span>
+          </button>
+        </div>
       </div>
 
-      <label>Data JSON Sensor (Raw Payload):</label>
-      <textarea id="rawPayload" rows="3" placeholder='{"trashcanId":"TrashCan-01","distanceCm":8,"fillPercentage":92,"status":"Hampir Penuh","timestamp":"2026-12-03T05:21:35.992Z"}'></textarea>
+      <div class="sidebar-footer">
+        <div style="font-weight:800; margin-bottom:3px;">● Sistem Terhubung</div>
+        <div>MQTT Broker + Hardhat EVM</div>
+        <div style="color:#64748b; margin-top:4px;">Refresh Otomatis: 2 Detik</div>
+      </div>
+    </aside>
 
-      <label>Target Hash di Blockchain (otomatis terisi saat klik Pilih di tabel):</label>
-      <input type="text" id="expectedHash" placeholder="Kosongkan untuk mencocokkan ke seluruh record on-chain" />
-
-      <div class="btn-row">
-        <button onclick="verifyPayload()">Verifikasi Integritas Hash</button>
-        <button class="secondary" onclick="fillSample()">Isi Contoh Data Sensor</button>
-        <button class="danger" onclick="tamperPayload()">Simulasi Ubah Data (Tampering)</button>
+    <!-- KONTEN UTAMA -->
+    <main class="main-area">
+      <div class="topbar">
+        <div>
+          <h1 id="pageTitle">Facility Map &amp; Smart Collection Route</h1>
+          <p id="pageSubtitle">Visualisasi denah 5 lokasi tempat sampah dan urutan rute pengangkutan prioritas tertinggi</p>
+        </div>
+        <span class="pill-live">Collaborative Computing - Node Active</span>
       </div>
 
-      <div id="verifyResult" class="result-box"></div>
-    </div>
+      <!-- TAB 1: FACILITY MAP & SMART ROUTE -->
+      <section id="sec-map" class="view-section">
+        <div class="glass-card">
+          <div class="section-top">
+            <h2>Denah Lokasi 5 Smart Trash Can &amp; Jalur Prioritas</h2>
+            <span style="font-size:0.8rem; color:#15803d; font-weight:600;">Diurutkan dari Kapasitas Tertinggi</span>
+          </div>
+
+          <div class="route-banner">
+            <div>
+              <div style="font-size:0.75rem; font-weight:800; color:#1d4ed8; text-transform:uppercase; margin-bottom:4px;">
+                Rekomendasi Rute Pengangkutan Terpendek (Prioritas &ge; 60%)
+              </div>
+              <div id="smartRouteSteps" class="route-steps">Menghitung rute optimal...</div>
+            </div>
+            <div id="routeSummaryBadge" style="font-size:0.8rem; font-weight:700; color:#1e40af;">-</div>
+          </div>
+
+          <div class="map-wrapper">
+            <div class="map-legend">
+              <strong>Peta Zona Gedung &amp; Area Outdoor (Real-Time Pin Status)</strong>
+              <div class="legend-items">
+                <span><i class="legend-dot" style="background:#16a34a;"></i>Aman (&lt;60%)</span>
+                <span><i class="legend-dot" style="background:#d97706;"></i>Hampir Penuh (60-79%)</span>
+                <span><i class="legend-dot" style="background:#dc2626;"></i>Penuh (&ge;80%)</span>
+                <span><i class="legend-dot" style="background:#2563eb;"></i>Urutan Angkut</span>
+              </div>
+            </div>
+
+            <svg class="floorplan-svg" viewBox="0 0 960 310" xmlns="http://www.w3.org/2000/svg">
+              <rect x="0" y="0" width="960" height="310" rx="12" fill="#f0fdf4" />
+              <path d="M 300 95 L 340 95 M 620 95 L 660 95 M 165 155 L 165 180 M 480 155 L 480 180" stroke="#cbd5e1" stroke-width="14" stroke-linecap="round" />
+
+              <rect x="25" y="20" width="280" height="135" rx="12" fill="#ffffff" stroke="#86efac" stroke-width="2" />
+              <text x="42" y="44" font-size="13" font-weight="700" fill="#14532d">ZONA A - LOBBY UTAMA</text>
+              <text x="42" y="61" font-size="11" fill="#64748b">Pintu Masuk Gedung A</text>
+
+              <rect x="340" y="20" width="280" height="135" rx="12" fill="#ffffff" stroke="#86efac" stroke-width="2" />
+              <text x="357" y="44" font-size="13" font-weight="700" fill="#14532d">ZONA B - FOOD COURT</text>
+              <text x="357" y="61" font-size="11" fill="#64748b">Area Makan Lantai 1</text>
+
+              <rect x="655" y="20" width="280" height="135" rx="12" fill="#ffffff" stroke="#86efac" stroke-width="2" />
+              <text x="672" y="44" font-size="13" font-weight="700" fill="#14532d">ZONA C - KORIDOR TIMUR</text>
+              <text x="672" y="61" font-size="11" fill="#64748b">Akses Lift &amp; Lantai 2</text>
+
+              <rect x="25" y="175" width="435" height="115" rx="12" fill="#dcfce7" stroke="#4ade80" stroke-width="2" stroke-dasharray="6 4" />
+              <text x="42" y="199" font-size="13" font-weight="700" fill="#14532d">ZONA D - AREA TAMAN &amp; PARKIR OUTDOOR</text>
+              <text x="42" y="216" font-size="11" fill="#15803d">Jalur Pejalan Kaki &amp; Drop-Off</text>
+
+              <rect x="495" y="175" width="440" height="115" rx="12" fill="#ffffff" stroke="#86efac" stroke-width="2" />
+              <text x="512" y="199" font-size="13" font-weight="700" fill="#14532d">ZONA E - AUDITORIUM &amp; RUANG SEMINAR</text>
+              <text x="512" y="216" font-size="11" fill="#64748b">Foyer Hall Utama</text>
+
+              <g id="mapRouteLayer"></g>
+              <g id="mapPinsLayer"></g>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: LIVE BIN MONITORING -->
+      <section id="sec-bins" class="view-section hidden">
+        <div class="glass-card">
+          <div class="section-top">
+            <h2>Status Kapasitas, Prediksi Penuh (ETA) &amp; Aksi Pengangkutan</h2>
+            <span style="font-size:0.8rem; color:#15803d; font-weight:600;">Klik 'Konfirmasi Angkut' untuk Reset Tong Penuh</span>
+          </div>
+          <div id="liveBinContainer" class="bin-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: VENDOR SLA AUDIT -->
+      <section id="sec-sla" class="view-section hidden">
+        <div class="glass-card">
+          <div class="section-top">
+            <h2>Vendor SLA Scorecard &amp; Kepatuhan Outsourcing</h2>
+            <span style="font-size:0.78rem; color:#15803d; font-weight:700;">Target SLA Maksimal: 30 Menit</span>
+          </div>
+          <div class="sla-grid">
+            <div class="sla-box">
+              <div class="sla-title">Rata-Rata Waktu Respons</div>
+              <div id="slaAvgTime" class="sla-num">05m 30d</div>
+              <div class="sla-sub">Jauh di bawah batas SLA 30m</div>
+            </div>
+            <div class="sla-box">
+              <div class="sla-title">Total Pengangkutan Selesai</div>
+              <div id="slaCompleted" class="sla-num">14 Kali</div>
+              <div class="sla-sub">Tercatat &amp; Terverifikasi</div>
+            </div>
+            <div class="sla-box">
+              <div class="sla-title">Pelanggaran SLA (&gt;30 Menit)</div>
+              <div id="slaViolations" class="sla-num" style="color:#16a34a;">0 Kasus</div>
+              <div class="sla-sub">Kepatuhan Vendor: 100%</div>
+            </div>
+            <div class="sla-box">
+              <div class="sla-title">Integritas Bukti Ledger</div>
+              <div class="sla-num">100% Valid</div>
+              <div class="sla-sub">SHA-256 Anti-Manipulasi</div>
+            </div>
+          </div>
+          <div style="font-size:0.8rem; font-weight:700; color:#475569; margin-bottom:8px;">Log Respons Pengangkutan Terakhir:</div>
+          <div id="slaRecentLogs" class="sla-log-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: BLOCKCHAIN & TAMPERING -->
+      <section id="sec-blockchain" class="view-section hidden">
+        <div class="stats-grid">
+          <div class="stat-box"><div class="stat-label">Chain ID</div><div id="statChain" class="stat-val">-</div></div>
+          <div class="stat-box"><div class="stat-label">Latest Block</div><div id="statBlock" class="stat-val">-</div></div>
+          <div class="stat-box"><div class="stat-label">Total Records</div><div id="statTotal" class="stat-val">-</div></div>
+          <div class="stat-box"><div class="stat-label">Smart Contract</div><div id="statContract" class="stat-val" style="font-size:0.78rem;">-</div></div>
+        </div>
+
+        <div class="glass-card">
+          <div class="section-top">
+            <h2>On-Chain Ledger Records (EnergyData.sol)</h2>
+            <button class="action-btn btn-green" onclick="loadBlockchainRecords()">Refresh Ledger</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Index</th><th>Device ID</th><th>Stored SHA-256 Hash</th><th>Block Timestamp</th><th>Aksi</th></tr>
+              </thead>
+              <tbody id="recordsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="section-top">
+            <h2>Verifikasi Integritas Hash &amp; Simulasi Tampering</h2>
+          </div>
+          <label style="font-size:0.82rem; font-weight:700;">Data JSON Sensor (Raw Payload)</label>
+          <textarea id="payloadInput" rows="2" placeholder='{"trashCanId":"TrashCan-01","jarak":18,"kapasitas":82,"status":"Penuh"}'></textarea>
+          <label style="font-size:0.82rem; font-weight:700;">Target Hash di Blockchain</label>
+          <input id="hashInput" type="text" placeholder="Klik 'Pilih Hash' pada tabel di atas..." />
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="action-btn btn-green" onclick="verifyIntegrity()">Verifikasi Integritas Hash</button>
+            <button class="action-btn btn-outline" onclick="fillSampleData()">Isi Contoh Data</button>
+            <button class="action-btn btn-red" onclick="simulateTamper()">Simulasi Ubah Data (Tampering)</button>
+          </div>
+          <div id="verifyBox" class="verify-result"></div>
+        </div>
+      </section>
+    </main>
   </div>
 
   <script>
-    function animateCounter(el, target) {
-      const start = parseInt(el.textContent, 10) || 0;
-      if (start === target) {
-        el.textContent = target;
-        return;
+    let latestLiveSample = null;
+
+    const tabHeaders = {
+      map: {
+        title: "Facility Map & Smart Collection Route",
+        subtitle: "Visualisasi denah 5 lokasi tempat sampah dan urutan rute pengangkutan prioritas tertinggi"
+      },
+      bins: {
+        title: "Live Trash Bin Monitoring & Predictive ETA",
+        subtitle: "Pantauan real-time kapasitas tiap unit, estimasi waktu penuh, dan konfirmasi pengangkutan"
+      },
+      sla: {
+        title: "Vendor SLA Scorecard & Outsourcing Audit",
+        subtitle: "Evaluasi kepatuhan waktu respons petugas kebersihan berbasis catatan terverifikasi"
+      },
+      blockchain: {
+        title: "Blockchain Ledger & SHA-256 Tampering Verification",
+        subtitle: "Audit catatan permanen di smart contract EnergyData.sol dan simulasi deteksi manipulasi data"
+      },
+      all: {
+        title: "Take n Clean - Full Command Center",
+        subtitle: "Tampilan menyeluruh seluruh modul IoT, Smart Route, SLA Audit, dan Blockchain"
       }
-      const duration = 550;
-      const startTime = performance.now();
-      function step(now) {
-        const progress = Math.min((now - startTime) / duration, 1);
-        const eased = 1 - Math.pow(1 - progress, 3);
-        el.textContent = Math.round(start + (target - start) * eased);
-        if (progress < 1) requestAnimationFrame(step);
-      }
-      requestAnimationFrame(step);
+    };
+
+    function switchTab(tabKey, btnEl) {
+      document.querySelectorAll(".nav-btn").forEach(function(b) { b.classList.remove("active"); });
+      if (btnEl) btnEl.classList.add("active");
+
+      const sections = ["map", "bins", "sla", "blockchain"];
+      sections.forEach(function(sec) {
+        const el = document.getElementById("sec-" + sec);
+        if (!el) return;
+        if (tabKey === "all" || tabKey === sec) {
+          el.classList.remove("hidden");
+        } else {
+          el.classList.add("hidden");
+        }
+      });
+
+      const meta = tabHeaders[tabKey] || tabHeaders.map;
+      document.getElementById("pageTitle").textContent = meta.title;
+      document.getElementById("pageSubtitle").textContent = meta.subtitle;
     }
 
-    async function loadRecords() {
+    const mapCoords = {
+      "TrashCan-01": { x: 245, y: 98 },
+      "TrashCan-02": { x: 560, y: 98 },
+      "TrashCan-03": { x: 875, y: 98 },
+      "TrashCan-04": { x: 395, y: 235 },
+      "TrashCan-05": { x: 875, y: 235 }
+    };
+
+    function formatDuration(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return String(m).padStart(2, "0") + "m " + String(s).padStart(2, "0") + "d";
+    }
+
+    function getStatusInfo(pct) {
+      if (pct >= 80) {
+        return { text: "PENUH - ANGKUT", badge: "badge-penuh", color: "#dc2626", bgLight: "#fee2e2", card: "bin-card is-full", isFull: true };
+      }
+      if (pct >= 60) {
+        return { text: "HAMPIR PENUH", badge: "badge-warning", color: "#d97706", bgLight: "#fef3c7", card: "bin-card is-warning", isFull: false };
+      }
+      return { text: "AMAN (Normal)", badge: "badge-aman", color: "#16a34a", bgLight: "#dcfce7", card: "bin-card", isFull: false };
+    }
+
+    function getMiniTrashIcon(color, bgLight, pct) {
+      const fillH = Math.max(2, Math.round((Math.min(pct, 100) / 100) * 20));
+      const fillY = 30 - fillH;
+      return '<svg width="36" height="38" viewBox="0 0 36 38" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect x="2" y="2" width="32" height="34" rx="9" fill="' + bgLight + '" />' +
+        '<rect x="13" y="6" width="10" height="3" rx="1.5" fill="' + color + '" />' +
+        '<rect x="9" y="9" width="18" height="3" rx="1.5" fill="' + color + '" />' +
+        '<rect x="11" y="13" width="14" height="18" rx="2.5" fill="#ffffff" stroke="' + color + '" stroke-width="2" />' +
+        '<rect x="12" y="' + fillY + '" width="12" height="' + fillH + '" rx="1.5" fill="' + color + '" opacity="0.85" />' +
+        '<line x1="15" y1="16" x2="15" y2="28" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" />' +
+        '<line x1="18" y1="16" x2="18" y2="28" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" />' +
+        '<line x1="21" y1="16" x2="21" y2="28" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" />' +
+      '</svg>';
+    }
+
+    function renderSmartRoute(routeList) {
+      const stepsEl = document.getElementById("smartRouteSteps");
+      const badgeEl = document.getElementById("routeSummaryBadge");
+      const routeLayer = document.getElementById("mapRouteLayer");
+      const navBadge = document.getElementById("navAlertBadge");
+
+      if (navBadge) navBadge.textContent = (routeList || []).length;
+
+      if (!routeList || routeList.length === 0) {
+        stepsEl.innerHTML = '<span style="color:#15803d;">Semua tempat sampah dalam kondisi aman (&lt;60%). Tidak ada rute pengangkutan mendesak.</span>';
+        badgeEl.textContent = "0 Titik Prioritas";
+        routeLayer.innerHTML = "";
+        return;
+      }
+
+      stepsEl.innerHTML = routeList.map(function(item, idx) {
+        const arrow = idx < routeList.length - 1 ? '<span>&rarr;</span>' : '';
+        return '<span class="route-chip"><span class="route-num">' + (idx + 1) + '</span>' + item.deviceId + ' (' + item.zone + ' - ' + item.fillPercentage + '%)</span>' + arrow;
+      }).join(" ");
+
+      badgeEl.textContent = routeList.length + " Titik Prioritas | Est. Jalan " + (routeList.length * 45) + "m";
+
+      if (routeList.length >= 2) {
+        const pts = routeList.map(function(r) {
+          const c = mapCoords[r.deviceId] || { x: 150, y: 100 };
+          return c.x + "," + c.y;
+        }).join(" ");
+        routeLayer.innerHTML = '<polyline class="route-line" points="' + pts + '" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />';
+      } else {
+        routeLayer.innerHTML = "";
+      }
+    }
+
+    function renderMapPins(bins, routeList) {
+      const layer = document.getElementById("mapPinsLayer");
+      if (!layer) return;
+
+      const routeIndexMap = {};
+      (routeList || []).forEach(function(r, i) { routeIndexMap[r.deviceId] = i + 1; });
+
+      layer.innerHTML = bins.map(function(bin, idx) {
+        const pos = mapCoords[bin.deviceId] || { x: 150, y: 100 };
+        const pct = Number(bin.fillPercentage) || 0;
+        const st = getStatusInfo(pct);
+        const clipId = "binClip_" + idx;
+        const innerMaxH = 26;
+        const fillH = Math.max(2, Math.round((Math.min(pct, 100) / 100) * innerMaxH));
+        const fillY = 17 - fillH;
+        const lidTransform = st.isFull ? ' transform="rotate(-14 0 -14)"' : '';
+        const pulseRing = st.isFull ? '<circle class="pulse-ring" cx="0" cy="4" r="28" fill="' + st.color + '" />' : '';
+
+        const stopNum = routeIndexMap[bin.deviceId];
+        const stopBadge = stopNum
+          ? '<circle cx="24" cy="-16" r="10" fill="#2563eb" stroke="#ffffff" stroke-width="2" />' +
+            '<text x="24" y="-12.5" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">' + stopNum + '</text>'
+          : '';
+
+        return '<g transform="translate(' + pos.x + ',' + pos.y + ')">' +
+          pulseRing +
+          '<circle cx="0" cy="4" r="26" fill="#ffffff" stroke="' + st.color + '" stroke-width="2.5" />' +
+          '<defs><clipPath id="' + clipId + '"><path d="M -11 -9 L 11 -9 L 9 18 Q 9 20 7 20 L -7 20 Q -9 20 -9 18 Z" /></clipPath></defs>' +
+          '<path d="M -11 -9 L 11 -9 L 9 18 Q 9 20 7 20 L -7 20 Q -9 20 -9 18 Z" fill="#f8fafc" stroke="' + st.color + '" stroke-width="2" />' +
+          '<g clip-path="url(#' + clipId + ')">' +
+            '<rect x="-12" y="' + fillY + '" width="24" height="' + fillH + '" fill="' + st.color + '" opacity="0.88" />' +
+          '</g>' +
+          '<line x1="-4" y1="-5" x2="-3.5" y2="15" stroke="#0f172a" stroke-opacity="0.25" stroke-width="1.5" stroke-linecap="round" />' +
+          '<line x1="0" y1="-5" x2="0" y2="15" stroke="#0f172a" stroke-opacity="0.25" stroke-width="1.5" stroke-linecap="round" />' +
+          '<line x1="4" y1="-5" x2="3.5" y2="15" stroke="#0f172a" stroke-opacity="0.25" stroke-width="1.5" stroke-linecap="round" />' +
+          '<g' + lidTransform + '>' +
+            '<rect x="-13" y="-13" width="26" height="3.5" rx="1.75" fill="' + st.color + '" />' +
+            '<rect x="-5" y="-16.5" width="10" height="3.5" rx="1.5" fill="' + st.color + '" />' +
+          '</g>' +
+          '<rect x="-43" y="-38" width="86" height="17" rx="8.5" fill="#0f172a" />' +
+          '<text x="0" y="-26.5" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">' + bin.deviceId + '</text>' +
+          stopBadge +
+          '<rect x="-24" y="23" width="48" height="16" rx="8" fill="' + st.color + '" />' +
+          '<text x="0" y="34" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">' + pct + '%</text>' +
+        '</g>';
+      }).join("");
+    }
+
+    function renderBins(bins) {
+      const container = document.getElementById("liveBinContainer");
+      container.innerHTML = bins.map(function(bin) {
+        const pct = Number(bin.fillPercentage) || 0;
+        const st = getStatusInfo(pct);
+        const timeStr = bin.lastUpdated && bin.lastUpdated !== "-"
+          ? new Date(bin.lastUpdated).toLocaleTimeString("id-ID")
+          : "Live MQTT";
+
+        const etaLabel = pct >= 80
+          ? '<span style="color:#b91c1c; font-weight:800;">Sudah Penuh (Segera Angkut!)</span>'
+          : '<span>Estimasi Penuh: <strong>~' + (bin.etaMinutes || 10) + ' menit</strong> (+' + (bin.ratePerMin || 4.0) + '%/mnt)</span>';
+
+        const actionBtn = pct >= 60
+          ? '<button class="action-btn btn-blue" onclick="confirmPickup(\'' + bin.deviceId + '\')">Konfirmasi Angkut</button>'
+          : '<span>Update: ' + timeStr + '</span>';
+
+        return '<div class="' + st.card + '">' +
+          '<div class="bin-header">' +
+            '<div class="bin-title-wrap">' +
+              getMiniTrashIcon(st.color, st.bgLight, pct) +
+              '<div>' +
+                '<div class="bin-id">' + bin.deviceId + '</div>' +
+                '<div class="bin-loc">' + (bin.location || "Area Gedung") + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<span class="badge ' + st.badge + '">' + st.text + '</span>' +
+          '</div>' +
+          '<div class="fill-row">' +
+            '<span style="font-size:0.84rem; color:#475569; font-weight:600;">Fill Percentage</span>' +
+            '<span class="fill-pct" style="color:' + st.color + ';">' + pct + '%</span>' +
+          '</div>' +
+          '<div class="bar-bg">' +
+            '<div class="bar-fill" style="width:' + Math.min(pct, 100) + '%; background:' + st.color + ';"></div>' +
+          '</div>' +
+          '<div class="eta-pill">' + etaLabel + '</div>' +
+          '<div class="bin-footer">' +
+            '<span>Jarak: <strong>' + (bin.distance || 0) + ' cm</strong></span>' +
+            actionBtn +
+          '</div>' +
+        '</div>';
+      }).join("");
+    }
+
+    function renderSlaScorecard(sla) {
+      if (!sla) return;
+      document.getElementById("slaAvgTime").textContent = formatDuration(sla.avgResponseSeconds || 0);
+      document.getElementById("slaCompleted").textContent = (sla.completedPickups || 0) + " Kali";
+      document.getElementById("slaViolations").textContent = (sla.violations || 0) + " Kasus";
+
+      const logsEl = document.getElementById("slaRecentLogs");
+      logsEl.innerHTML = (sla.recentLogs || []).map(function(log) {
+        return '<div class="sla-log-item"><strong>' + log.deviceId + '</strong> (' + log.zone + ') &bull; Waktu Respons: <strong>' + formatDuration(log.responseSec) + '</strong> &bull; Status: <strong>' + log.status + '</strong> (' + log.time + ')</div>';
+      }).join("");
+    }
+
+    async function confirmPickup(deviceId) {
+      try {
+        const res = await fetch("/api/empty", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ deviceId: deviceId })
+        });
+        if (res.ok) loadSupervisorMonitoring();
+      } catch (e) { console.error(e); }
+    }
+
+    async function loadSupervisorMonitoring() {
+      try {
+        const res = await fetch("/api/live-status");
+        const payload = await res.json();
+        const bins = Array.isArray(payload) ? payload : (payload.bins || []);
+        if (bins.length > 0) {
+          latestLiveSample = bins[0];
+          renderSmartRoute(payload.route || []);
+          renderMapPins(bins, payload.route || []);
+          renderBins(bins);
+          renderSlaScorecard(payload.sla);
+        }
+      } catch (e) { console.error(e); }
+    }
+
+    async function loadBlockchainRecords() {
       try {
         const res = await fetch("/api/records");
         const data = await res.json();
-        if (data.error) throw new Error(data.error);
-
-        document.getElementById("chainId").textContent = data.chainId;
-        animateCounter(document.getElementById("blockNumber"), Number(data.blockNumber));
-        animateCounter(document.getElementById("totalCount"), Number(data.count));
-        document.getElementById("contractAddress").textContent = data.contractAddress;
+        if (data.error) return;
+        document.getElementById("statChain").textContent = data.chainId;
+        document.getElementById("statBlock").textContent = data.blockNumber;
+        document.getElementById("statTotal").textContent = data.totalRecords;
+        document.getElementById("statContract").textContent = data.contractAddress;
 
         const tbody = document.getElementById("recordsBody");
-        if (data.records.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="5">Belum ada transaksi tersimpan.</td></tr>';
-          return;
-        }
-
-        tbody.innerHTML = data.records.map(r => {
-          const dateStr = new Date(r.timestamp * 1000).toLocaleString("id-ID");
-          return `
-            <tr id="row-${r.index}">
-              <td>#${r.index}</td>
-              <td><span class="badge-id">${r.deviceId}</span></td>
-              <td class="mono">${r.dataHash}</td>
-              <td>${dateStr}</td>
-              <td><button class="secondary" onclick="selectHash('${r.dataHash}', ${r.index})">Pilih Hash</button></td>
-            </tr>
-          `;
+        tbody.innerHTML = data.records.slice().reverse().map(function(r) {
+          return '<tr>' +
+            '<td>#' + r.index + '</td>' +
+            '<td><span class="badge badge-aman">' + r.deviceId + '</span></td>' +
+            '<td class="mono">' + r.dataHash + '</td>' +
+            '<td>' + new Date(r.timestamp * 1000).toLocaleString("id-ID") + '</td>' +
+            '<td><button class="action-btn btn-outline" onclick="selectHash(\'' + r.dataHash + '\')">Pilih Hash</button></td>' +
+          '</tr>';
         }).join("");
-      } catch (err) {
-        document.getElementById("recordsBody").innerHTML = `<tr><td colspan="5">Error: ${err.message}</td></tr>`;
+      } catch (e) { console.error(e); }
+    }
+
+    function selectHash(hash) {
+      document.getElementById("hashInput").value = hash;
+    }
+
+    function fillSampleData() {
+      if (latestLiveSample && latestLiveSample.lastUpdated !== "-") {
+        document.getElementById("payloadInput").value = JSON.stringify({
+          trashCanId: latestLiveSample.deviceId,
+          jarak: latestLiveSample.distance,
+          kapasitas: latestLiveSample.fillPercentage,
+          status: latestLiveSample.status,
+          waktu: latestLiveSample.lastUpdated
+        });
+      } else {
+        document.getElementById("payloadInput").value = '{"trashCanId":"TrashCan-01","jarak":15,"kapasitas":85,"status":"Penuh"}';
       }
     }
 
-    function selectHash(hash, idx) {
-      document.getElementById("expectedHash").value = hash;
-      document.querySelectorAll("tbody tr").forEach(tr => tr.classList.remove("selected-row"));
-      const row = document.getElementById("row-" + idx);
-      if (row) row.classList.add("selected-row");
+    function simulateTamper() {
+      const box = document.getElementById("payloadInput");
+      if (!box.value) fillSampleData();
+      box.value = box.value.replace(/"kapasitas":\s*\d+/, '"kapasitas":10').replace(/"status":\s*"[^"]+"/, '"status":"Aman"');
+      verifyIntegrity();
     }
 
-    function fillSample() {
-      document.getElementById("rawPayload").value = '{"trashcanId":"TrashCan-01","distanceCm":8,"fillPercentage":92,"status":"Hampir Penuh","timestamp":"2026-12-03T05:21:35.992Z"}';
-    }
-
-    function tamperPayload() {
-      const box = document.getElementById("rawPayload");
-      if (!box.value.trim()) fillSample();
-      try {
-        const obj = JSON.parse(box.value);
-        obj.fillPercentage = 15;
-        obj.status = "Aman";
-        box.value = JSON.stringify(obj);
-      } catch (_) {
-        box.value = box.value + " ";
-      }
-    }
-
-    async function verifyPayload() {
-      const rawPayload = document.getElementById("rawPayload").value;
-      const expectedHash = document.getElementById("expectedHash").value;
-      const resultBox = document.getElementById("verifyResult");
+    async function verifyIntegrity() {
+      const payload = document.getElementById("payloadInput").value.trim();
+      const expectedHash = document.getElementById("hashInput").value.trim();
+      const box = document.getElementById("verifyBox");
+      if (!payload || !expectedHash) return alert("Isi Data JSON dan Target Hash terlebih dahulu!");
 
       const res = await fetch("/api/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ rawPayload, expectedHash })
+        body: JSON.stringify({ payload: payload, expectedHash: expectedHash })
       });
       const data = await res.json();
-
-      resultBox.style.display = "block";
-      if (data.isValid) {
-        resultBox.className = "result-box valid";
-        resultBox.innerHTML = `<strong>STATUS: VALID (INTEGRITAS TERJAGA)</strong><br>SHA-256 Terhitung: <span class="mono">${data.computedHash}</span><br>Cocok dengan data on-chain${data.matchedIndex >= 0 ? " pada record indeks #" + data.matchedIndex : ""}.`;
+      box.style.display = "block";
+      if (data.isMatch) {
+        box.className = "verify-result res-valid";
+        box.innerHTML = 'STATUS: VALID (INTEGRITAS TERJAGA)<br><span class="mono">SHA-256: ' + data.computedHash + '</span>';
       } else {
-        resultBox.className = "result-box invalid";
-        resultBox.innerHTML = `<strong>STATUS: TIDAK COCOK / DATA TELAH DIMODIFIKASI (TAMPERED)</strong><br>SHA-256 Terhitung: <span class="mono">${data.computedHash}</span><br>Hash berbeda total dengan catatan permanen di blockchain.`;
+        box.className = "verify-result res-invalid";
+        box.innerHTML = 'STATUS: TIDAK COCOK / DATA TELAH DIMODIFIKASI (TAMPERED)<br><span class="mono">SHA-256 Terhitung: ' + data.computedHash + '</span>';
       }
     }
 
-    loadRecords();
+    loadSupervisorMonitoring();
+    loadBlockchainRecords();
+    setInterval(loadSupervisorMonitoring, 2000);
+    setInterval(loadBlockchainRecords, 5000);
   </script>
 </body>
 </html>
