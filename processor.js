@@ -41,7 +41,7 @@ async function main() {
       const raw = payloadBuffer.toString();
       const parsed = JSON.parse(raw);
       const sensorData = parsed.data || parsed;
-      const deviceId = sensorData.trashcanId || sensorData.deviceId || "TrashCan-01";
+      const deviceId = sensorData.trashCanId || sensorData.trashcanId || sensorData.deviceId || "TrashCan-01";
       const computedHash = crypto
         .createHash("sha256")
         .update(JSON.stringify(sensorData))
